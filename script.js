@@ -34,22 +34,33 @@ function closeModal(){document.getElementById('productModal').classList.remove('
 function openCart(){document.getElementById('cartDrawer').classList.add('open');document.getElementById('overlay').classList.add('show');}
 function closeCart(){document.getElementById('cartDrawer').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
 function toast(msg){let el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),2200);}
-function navigate(){let id=location.hash.replace('#','')||'home';if(!document.getElementById(id))id='home';document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav-link').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));document.getElementById('mainNav').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
-document.getElementById('openCart').addEventListener('click',openCart);document.getElementById('closeCart').addEventListener('click',closeCart);document.getElementById('overlay').addEventListener('click',closeCart);document.getElementById('closeModal').addEventListener('click',closeModal);document.getElementById('productModal').addEventListener('click',e=>{if(e.target.id==='productModal')closeModal()});document.getElementById('menuToggle').addEventListener('click',()=>document.getElementById('mainNav').classList.toggle('open'));document.getElementById('sortProducts').addEventListener('change',renderShop);document.getElementById('searchProducts').addEventListener('input',renderShop);document.querySelectorAll('.filter-tab').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));document.querySelectorAll('[data-filter-link]').forEach(a=>a.addEventListener('click',()=>setFilter(a.dataset.filterLink)));window.addEventListener('hashchange',navigate);
-document.getElementById('checkoutBtn').addEventListener('click',()=>{if(!cart.length){toast('Keranjang masih kosong.');return;}let lines=cart.map(x=>{let p=products.find(p=>p.id===x.id);return `• ${p.name} (${p.kindLabel}, ${p.weight}) x${x.qty} — ${rupiah(p.price*x.qty)}`}).join('\n');let total=cart.reduce((s,x)=>s+x.qty*products.find(p=>p.id===x.id).price,0);let message=`Halo Kopi Keseduh, saya ingin memesan:\n${lines}\n\nTotal sementara: ${rupiah(total)}\nMohon konfirmasi stok, pilihan tingkat gilingan bila diperlukan, dan ongkir. Terima kasih.`;window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`,'_blank');});
-document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();let d=new FormData(e.target);let msg=`Halo Kopi Keseduh, saya ${d.get('name')} (${d.get('email')}).\n${d.get('message')}`;window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');});
-renderProducts();renderCart();navigate();
+function navigate(){
+ let id=location.hash.replace('#','')||'home';
+ if(!document.getElementById(id))id='home';
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+ document.querySelectorAll('.nav-link').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));
+ document.getElementById('mainNav').classList.remove('open');
+ window.scrollTo({top:0,behavior:'smooth'});
 
+ // Ubah judul halaman sesuai bagian yang sedang dibuka.
+ const pageTitles={
+  home:'Kopi Keseduh - Beranda',
+  shop:'Kopi Keseduh - Produk',
+  about:'Kopi Keseduh - Tentang Kami',
+  contact:'Kopi Keseduh - Kontak',
+  'trust-info':'Kopi Keseduh - Informasi Toko'
+ };
+ const pageTitle=pageTitles[id]||'Kopi Keseduh';
+ document.title=pageTitle;
 
-// Ulasan pembeli: tersimpan lokal pada browser/perangkat ini.
-const REVIEW_KEY = 'keseduh-reviews';
-function renderReviews(){
-  const list=document.getElementById('reviewList');
-  if(!list)return;
-  let reviews=[];
-  try{reviews=JSON.parse(localStorage.getItem(REVIEW_KEY)||'[]')}catch(e){reviews=[]}
-  if(!reviews.length){list.innerHTML='<p class="review-empty">Belum ada ulasan. Jadilah pembeli pertama yang berbagi pengalaman.</p>';return;}
-  list.innerHTML=reviews.slice().reverse().map(r=>`<article class="review-card"><div class="review-top"><b>${escapeReview(r.name)}</b><span>${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span></div><small>${escapeReview(r.product)}</small><p>${escapeReview(r.text)}</p></article>`).join('');
+ // Kirim page view virtual ke Google Tag Manager untuk pelacakan GA4.
+ window.dataLayer=window.dataLayer||[];
+ window.dataLayer.push({
+  event:'virtual_page_view',
+  page_title:pageTitle,
+  page_location:window.location.href,
+  page_path:window.location.pathname+window.location.search+window.location.hash
+ });
 }
 function escapeReview(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const reviewForm=document.getElementById('reviewForm');
