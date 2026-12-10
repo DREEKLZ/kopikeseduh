@@ -112,7 +112,7 @@ function renderCart() {
   const target = byId('cartItems');
   if (!target) return;
   if (!cart.length) {
-    target.innerHTML = '<div class="empty-cart">Belum ada kopi di sini.<br><a href="#shop" onclick="closeCart()">Yuk, pilih kopi favoritmu →</a></div>';
+    target.innerHTML = '<div class="empty-cart">Belum ada kopi di sini.<br><a href="produk.html" onclick="closeCart()">Yuk, pilih kopi favoritmu →</a></div>';
     return;
   }
   target.innerHTML = cart.map(item => {
@@ -186,30 +186,27 @@ function closeCart() {
 /* Navigasi tetap memakai anchor/hash bawaan browser.
    Jangan memakai preventDefault pada tautan menu agar #shop, #about, dll tetap berubah. */
 function navigate() {
-  const requestedId = decodeURIComponent(location.hash.slice(1));
-  const id = pageTitles[requestedId] ? requestedId : 'home';
-
-  document.querySelectorAll('main > .page').forEach(section => {
-    section.classList.toggle('active', section.id === id);
-  });
+  const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const pageMap = {
+    'index.html': ['home', 'Kopi Keseduh - Beranda'],
+    'produk.html': ['shop', 'Kopi Keseduh - Produk'],
+    'tentang.html': ['about', 'Kopi Keseduh - Tentang Kami'],
+    'kontak.html': ['contact', 'Kopi Keseduh - Kontak'],
+    'info-toko.html': ['trust-info', 'Kopi Keseduh - Informasi Toko']
+  };
+  const [pageId, title] = pageMap[file] || pageMap['index.html'];
+  document.title = title;
   document.querySelectorAll('.nav-link').forEach(link => {
-    link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+    link.classList.toggle('active', link.dataset.page === pageId);
   });
-  byId('mainNav')?.classList.remove('open');
-
-  document.title = pageTitles[id];
-  window.scrollTo({top:0, behavior:'auto'});
-
-  // Event ini dapat ditangkap oleh trigger Custom Event di Google Tag Manager.
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({
     event: 'virtual_page_view',
-    page_title: pageTitles[id],
+    page_title: title,
     page_location: window.location.href,
-    page_path: window.location.pathname + window.location.search + window.location.hash
+    page_path: window.location.pathname + window.location.search
   });
 }
-
 function escapeReview(value) {
   return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
@@ -239,8 +236,7 @@ function initSite() {
   renderCart();
   renderReviews();
 
-  // Perpindahan bagian melalui menu, tombol, dan tautan footer ditangani oleh hashchange.
-  window.addEventListener('hashchange', navigate);
+
   document.addEventListener('click', event => {
     const filterLink = event.target.closest('[data-filter-link]');
     if (filterLink) {
@@ -306,6 +302,8 @@ function initSite() {
 
   // Jalankan tampilan awal tanpa menunggu pengguna mengklik menu.
   navigate();
+  const requestedFilter = new URLSearchParams(window.location.search).get('filter');
+  if (requestedFilter === 'beans' || requestedFilter === 'ground') setFilter(requestedFilter);
 }
 
 if (document.readyState === 'loading') {

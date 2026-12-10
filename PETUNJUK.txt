@@ -1,0 +1,21 @@
+KOPI KESEDUH - VERSI MULTI-HALAMAN
+
+File halaman:
+- index.html       = Beranda
+- produk.html      = Belanja Kopi
+- tentang.html     = Cerita Kami
+- kontak.html      = Kontak
+- info-toko.html   = Info Toko
+- script.js        = Fungsi website, keranjang, ulasan, dan event GA4
+
+PENTING:
+1. Upload semua file HTML dan script.js ini ke folder/root repository GitHub Pages yang sama dengan style.css dan folder assets lama.
+2. Jangan hapus atau pindahkan style.css dan folder assets.
+3. Timpa index.html dan script.js lama, lalu tambahkan empat file HTML baru.
+4. Semua tautan menu sekarang membuka file HTML berbeda sehingga judul tab browser berubah sesuai halaman.
+5. GA4/GTM mengirim event virtual_page_view setiap kali halaman dibuka dengan page_title, page_location, dan page_path.
+6. Pastikan di Google Tag Manager ada trigger Custom Event bernama virtual_page_view dan tag GA4 Event yang meneruskan parameter tersebut.
+7. Keranjang dan ulasan menggunakan localStorage browser. Data keranjang tetap bisa digunakan antarhalaman pada domain yang sama.
+8. Tautan filter dari beranda membuka produk.html?filter=beans atau produk.html?filter=ground.
+
+Jangan mengunggah file ZIP ke dalam folder assets. Ekstrak dahulu, lalu unggah isi folder.
