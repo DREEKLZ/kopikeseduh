@@ -25,6 +25,45 @@ const rupiah = n => new Intl.NumberFormat('id-ID', {
   style: 'currency', currency: 'IDR', maximumFractionDigits: 0
 }).format(n);
 
+// GA4: kirim event melalui Google Tag Manager (dataLayer).
+function pushGA4Event(eventName, parameters = {}) {
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ ecommerce: null });
+  const { currency, value, items, ...customParameters } = parameters;
+  const eventData = { event: eventName, ...customParameters };
+  if (currency || value !== undefined || items) {
+    eventData.ecommerce = { currency, value, items };
+  }
+  window.dataLayer.push(eventData);
+}
+
+function ga4Items(items) {
+  return items.map(item => {
+    const p = products.find(product => product.id === Number(item.id));
+    if (!p) return null;
+    return {
+      item_id: String(p.id),
+      item_name: p.name,
+      item_category: p.kindLabel,
+      item_variant: p.weight,
+      price: p.price,
+      quantity: Number(item.qty) || 1
+    };
+  }).filter(Boolean);
+}
+
+function trackWhatsAppClick(source, url) {
+  pushGA4Event('klik_whatsapp', {
+    link_url: url || `https://wa.me/${WA_NUMBER}`,
+    link_domain: 'wa.me',
+    link_text: 'WhatsApp',
+    whatsapp_source: source,
+    page_title: document.title,
+    page_location: window.location.href,
+    page_path: window.location.pathname
+  });
+}
+
 let cart = [];
 try {
   const savedCart = JSON.parse(localStorage.getItem('keseduh-cart') || '[]');
@@ -134,6 +173,15 @@ function addToCart(id) {
   if (item) item.qty++;
   else cart.push({id:product.id,qty:1});
   saveCart();
+  pushGA4Event('add_to_cart', {
+    currency: 'IDR',
+    value: product.price,
+    items: [{
+      item_id: String(product.id), item_name: product.name,
+      item_category: product.kindLabel, item_variant: product.weight,
+      price: product.price, quantity: 1
+    }]
+  });
   toast('Kopi berhasil ditambahkan ke keranjang.');
 }
 
@@ -171,12 +219,22 @@ function viewProduct(id) {
       </section>
     </div></div>`;
   byId('productModal')?.classList.add('show');
+  pushGA4Event('view_item', {
+    currency: 'IDR', value: p.price,
+    items: [{ item_id: String(p.id), item_name: p.name,
+      item_category: p.kindLabel, item_variant: p.weight,
+      price: p.price, quantity: 1 }]
+  });
 }
 
 function closeModal() { byId('productModal')?.classList.remove('show'); }
 function openCart() {
   byId('cartDrawer')?.classList.add('open');
   byId('overlay')?.classList.add('show');
+  if (cart.length) {
+    const total = cart.reduce((sum,item) => sum + item.qty * products.find(p => p.id === item.id).price, 0);
+    pushGA4Event('view_cart', { currency: 'IDR', value: total, items: ga4Items(cart) });
+  }
 }
 function closeCart() {
   byId('cartDrawer')?.classList.remove('open');
@@ -185,24 +243,6 @@ function closeCart() {
 
 /* Navigasi tetap memakai anchor/hash bawaan browser.
    Jangan memakai preventDefault pada tautan menu agar #shop, #about, dll tetap berubah. */
-// Kirim sinyal klik WhatsApp ke Google Tag Manager.
-// GTM perlu meneruskan custom dataLayer event "click" ke GA4
-// agar peristiwa khusus GA4 "klik_whatsapp" dapat dibuat dari link_url.
-function trackWhatsAppClick(url, source) {
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({
-    event: 'klik_whatsapp',
-    link_url: String(url || ''),
-    link_domain: 'wa.me',
-    link_text: 'WhatsApp',
-    outbound: true,
-    whatsapp_source: source || 'website',
-    page_title: document.title,
-    page_location: window.location.href,
-    page_path: window.location.pathname + window.location.search
-  });
-}
-
 function navigate() {
   const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const pageMap = {
@@ -254,14 +294,13 @@ function initSite() {
   renderCart();
   renderReviews();
 
+  // Catat klik tautan WhatsApp biasa (misalnya tautan di halaman Kontak).
+  document.addEventListener('click', event => {
+    const waLink = event.target.closest('a[href*="wa.me"], a[href*="api.whatsapp.com"]');
+    if (waLink) trackWhatsAppClick(waLink.id || 'tautan_whatsapp', waLink.href);
+  });
 
   document.addEventListener('click', event => {
-    // Lacak tautan WhatsApp biasa (misalnya href="https://wa.me/...")
-    const whatsappLink = event.target.closest('a[href*="wa.me"], a[href*="api.whatsapp.com"], a[href*="whatsapp.com/send"]');
-    if (whatsappLink) {
-      trackWhatsAppClick(whatsappLink.href, 'tautan');
-    }
-
     const filterLink = event.target.closest('[data-filter-link]');
     if (filterLink) {
       const filter = filterLink.getAttribute('data-filter-link');
@@ -287,9 +326,9 @@ function initSite() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const message = `Halo Kopi Keseduh,%0A%0ANama: ${encodeURIComponent(data.get('name'))}%0AEmail: ${encodeURIComponent(data.get('email'))}%0APesan: ${encodeURIComponent(data.get('message'))}`;
-    const whatsappUrl = `https://wa.me/${WA_NUMBER}?text=${message}`;
-    trackWhatsAppClick(whatsappUrl, 'form_kontak');
-    window.open(whatsappUrl, '_blank', 'noopener');
+    const waUrl = `https://wa.me/${WA_NUMBER}?text=${message}`;
+    trackWhatsAppClick('formulir_kontak', waUrl);
+    window.open(waUrl, '_blank', 'noopener');
     event.currentTarget.reset();
   });
 
@@ -323,9 +362,11 @@ function initSite() {
     });
     const total = cart.reduce((sum,item) => sum + item.qty * products.find(p => p.id === item.id).price, 0);
     const text = `Halo Kopi Keseduh, saya ingin memesan:%0A${encodeURIComponent(lines.join('\n'))}%0A%0ATotal sementara: ${encodeURIComponent(rupiah(total))}%0AMohon konfirmasi stok dan ongkir.`;
-    const whatsappUrl = `https://wa.me/${WA_NUMBER}?text=${text}`;
-    trackWhatsAppClick(whatsappUrl, 'checkout_keranjang');
-    window.open(whatsappUrl, '_blank', 'noopener');
+    const waUrl = `https://wa.me/${WA_NUMBER}?text=${text}`;
+    const items = ga4Items(cart);
+    pushGA4Event('begin_checkout', { currency: 'IDR', value: total, items });
+    trackWhatsAppClick('checkout_keranjang', waUrl);
+    window.open(waUrl, '_blank', 'noopener');
   });
 
   // Jalankan tampilan awal tanpa menunggu pengguna mengklik menu.

@@ -1,34 +1,34 @@
-KOPI KESEDUH - VERSI MULTI-HALAMAN
+KOPI KESEDUH - PELACAKAN GA4 DAN PEMESANAN WHATSAPP
 
-File halaman:
-- index.html       = Beranda
-- produk.html      = Belanja Kopi
-- tentang.html     = Cerita Kami
-- kontak.html      = Kontak
-- info-toko.html   = Info Toko
-- script.js        = Fungsi website, keranjang, ulasan, dan event GA4
+File website:
+- index.html, produk.html, tentang.html, kontak.html, info-toko.html
+- script.js
 
-PENTING:
-1. Upload semua file HTML dan script.js ini ke folder/root repository GitHub Pages yang sama dengan style.css dan folder assets lama.
-2. Jangan hapus atau pindahkan style.css dan folder assets.
-3. Timpa index.html dan script.js lama, lalu tambahkan empat file HTML baru.
-4. Semua tautan menu sekarang membuka file HTML berbeda sehingga judul tab browser berubah sesuai halaman.
-5. GA4/GTM mengirim event virtual_page_view setiap kali halaman dibuka dengan page_title, page_location, dan page_path.
-6. Pastikan di Google Tag Manager ada trigger Custom Event bernama virtual_page_view dan tag GA4 Event yang meneruskan parameter tersebut.
-7. Keranjang dan ulasan menggunakan localStorage browser. Data keranjang tetap bisa digunakan antarhalaman pada domain yang sama.
-8. Tautan filter dari beranda membuka produk.html?filter=beans atau produk.html?filter=ground.
+Pemasangan GitHub:
+1. Ekstrak ZIP. Upload/timpa kelima file HTML dan script.js ke root repository GitHub Pages.
+2. Pertahankan style.css dan folder assets yang lama.
+3. Semua halaman menggunakan GTM-WCSCH882. Pastikan ID ini sama dengan container GTM yang benar.
 
-Jangan mengunggah file ZIP ke dalam folder assets. Ekstrak dahulu, lalu unggah isi folder.
+EVENT YANG DIKIRIM KE dataLayer:
+- virtual_page_view: saat halaman dibuka (sudah ada pada script.js).
+- view_item: saat detail produk dibuka.
+- add_to_cart: saat produk ditambahkan ke keranjang.
+- view_cart: saat keranjang dibuka dan berisi produk.
+- begin_checkout: saat checkout keranjang dimulai.
+- klik_whatsapp: saat tautan/formulir/checkout WhatsApp diklik.
 
+PENTING: dataLayer push tidak otomatis masuk GA4 hanya karena GTM terpasang.
+Di GTM, buat Google Tag dengan Measurement ID GA4 (G-XXXXXXXXXX), trigger All Pages, dan pastikan page_view otomatis aktif.
+Buat GA4 Event tag untuk masing-masing event di atas (Event Name sama persis), dengan trigger Custom Event yang nama event-nya sama persis. Untuk event e-commerce, aktifkan Send Ecommerce Data dengan Data Source = Data Layer (objek ecommerce) atau petakan Data Layer Variable ecommerce.currency, ecommerce.value, dan ecommerce.items ke parameter currency, value, dan items. Publish container.
 
-PELACAKAN KLIK WHATSAPP GA4:
-- script.js sekarang mendorong event dataLayer bernama "klik_whatsapp" saat tautan WhatsApp diklik,
-  formulir kontak dikirim ke WhatsApp, atau checkout keranjang membuka WhatsApp.
-- Di GTM, buat Data Layer Variables: link_url, link_domain, link_text, whatsapp_source.
-- Buat Trigger > Custom Event dengan Event name: klik_whatsapp.
-- Buat Tag Google Analytics: GA4 Event dengan Event Name: klik_whatsapp, parameter link_url = {{DLV - link_url}},
-  link_domain = {{DLV - link_domain}}, link_text = {{DLV - link_text}},
-  whatsapp_source = {{DLV - whatsapp_source}}. Gunakan trigger Custom Event "klik_whatsapp".
-- Event "klik_whatsapp" akan dikirim langsung ke GA4 melalui tag GTM. Tidak perlu membuat event turunan dengan nama yang sama di menu konfigurasi peristiwa GA4.
-- Event ini terpisah dari event click otomatis Enhanced Measurement sehingga tidak menggandakan event click.
-  Untuk pengujian paling aman, cek GTM Preview dan GA4 DebugView/Realtime.
+TRANSAKSI MANUAL VIA WHATSAPP:
+- begin_checkout dan klik_whatsapp hanya menandai orang memulai pesanan/membuka WhatsApp. Itu BUKAN bukti transaksi selesai.
+- Jangan mengirim purchase saat tombol checkout diklik.
+- Kirim event purchase hanya setelah pemilik toko memverifikasi pembayaran/pesanan benar-benar selesai. Untuk pelacakan purchase yang aman dan akurat, gunakan backend/server atau proses impor/offline event; jangan menaruh Measurement Protocol API secret di HTML/JavaScript publik GitHub Pages.
+- Catat transaction_id unik, value, currency=IDR, dan items untuk setiap pesanan yang sudah dibayar.
+
+PENGUJIAN:
+1. GTM > Preview, masukkan URL website.
+2. Tambahkan produk ke keranjang, buka keranjang, lalu checkout ke WhatsApp.
+3. Pastikan tag event terkait berstatus Fired di Tag Assistant.
+4. Periksa GA4 > Admin/DebugView atau Reports > Realtime. Laporan standar e-commerce dapat memerlukan waktu pemrosesan (sering hingga sekitar 24 jam).
