@@ -19,3 +19,16 @@ PENTING:
 8. Tautan filter dari beranda membuka produk.html?filter=beans atau produk.html?filter=ground.
 
 Jangan mengunggah file ZIP ke dalam folder assets. Ekstrak dahulu, lalu unggah isi folder.
+
+
+PELACAKAN KLIK WHATSAPP GA4:
+- script.js sekarang mendorong event dataLayer bernama "klik_whatsapp" saat tautan WhatsApp diklik,
+  formulir kontak dikirim ke WhatsApp, atau checkout keranjang membuka WhatsApp.
+- Di GTM, buat Data Layer Variables: link_url, link_domain, link_text, whatsapp_source.
+- Buat Trigger > Custom Event dengan Event name: klik_whatsapp.
+- Buat Tag Google Analytics: GA4 Event dengan Event Name: klik_whatsapp, parameter link_url = {{DLV - link_url}},
+  link_domain = {{DLV - link_domain}}, link_text = {{DLV - link_text}},
+  whatsapp_source = {{DLV - whatsapp_source}}. Gunakan trigger Custom Event "klik_whatsapp".
+- Event "klik_whatsapp" akan dikirim langsung ke GA4 melalui tag GTM. Tidak perlu membuat event turunan dengan nama yang sama di menu konfigurasi peristiwa GA4.
+- Event ini terpisah dari event click otomatis Enhanced Measurement sehingga tidak menggandakan event click.
+  Untuk pengujian paling aman, cek GTM Preview dan GA4 DebugView/Realtime.

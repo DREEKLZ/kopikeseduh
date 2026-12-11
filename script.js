@@ -185,6 +185,24 @@ function closeCart() {
 
 /* Navigasi tetap memakai anchor/hash bawaan browser.
    Jangan memakai preventDefault pada tautan menu agar #shop, #about, dll tetap berubah. */
+// Kirim sinyal klik WhatsApp ke Google Tag Manager.
+// GTM perlu meneruskan custom dataLayer event "click" ke GA4
+// agar peristiwa khusus GA4 "klik_whatsapp" dapat dibuat dari link_url.
+function trackWhatsAppClick(url, source) {
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({
+    event: 'klik_whatsapp',
+    link_url: String(url || ''),
+    link_domain: 'wa.me',
+    link_text: 'WhatsApp',
+    outbound: true,
+    whatsapp_source: source || 'website',
+    page_title: document.title,
+    page_location: window.location.href,
+    page_path: window.location.pathname + window.location.search
+  });
+}
+
 function navigate() {
   const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const pageMap = {
@@ -238,6 +256,12 @@ function initSite() {
 
 
   document.addEventListener('click', event => {
+    // Lacak tautan WhatsApp biasa (misalnya href="https://wa.me/...")
+    const whatsappLink = event.target.closest('a[href*="wa.me"], a[href*="api.whatsapp.com"], a[href*="whatsapp.com/send"]');
+    if (whatsappLink) {
+      trackWhatsAppClick(whatsappLink.href, 'tautan');
+    }
+
     const filterLink = event.target.closest('[data-filter-link]');
     if (filterLink) {
       const filter = filterLink.getAttribute('data-filter-link');
@@ -263,7 +287,9 @@ function initSite() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const message = `Halo Kopi Keseduh,%0A%0ANama: ${encodeURIComponent(data.get('name'))}%0AEmail: ${encodeURIComponent(data.get('email'))}%0APesan: ${encodeURIComponent(data.get('message'))}`;
-    window.open(`https://wa.me/${WA_NUMBER}?text=${message}`, '_blank', 'noopener');
+    const whatsappUrl = `https://wa.me/${WA_NUMBER}?text=${message}`;
+    trackWhatsAppClick(whatsappUrl, 'form_kontak');
+    window.open(whatsappUrl, '_blank', 'noopener');
     event.currentTarget.reset();
   });
 
@@ -297,7 +323,9 @@ function initSite() {
     });
     const total = cart.reduce((sum,item) => sum + item.qty * products.find(p => p.id === item.id).price, 0);
     const text = `Halo Kopi Keseduh, saya ingin memesan:%0A${encodeURIComponent(lines.join('\n'))}%0A%0ATotal sementara: ${encodeURIComponent(rupiah(total))}%0AMohon konfirmasi stok dan ongkir.`;
-    window.open(`https://wa.me/${WA_NUMBER}?text=${text}`, '_blank', 'noopener');
+    const whatsappUrl = `https://wa.me/${WA_NUMBER}?text=${text}`;
+    trackWhatsAppClick(whatsappUrl, 'checkout_keranjang');
+    window.open(whatsappUrl, '_blank', 'noopener');
   });
 
   // Jalankan tampilan awal tanpa menunggu pengguna mengklik menu.
