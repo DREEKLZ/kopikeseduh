@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keranjang dan Pemesanan | Kopi Keseduh</title>
+<meta name="description" content="Periksa keranjang, isi data pengiriman, lalu kirim pesanan kopi Anda.">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXXXX');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="index.html">KESEDUH</a>
+<button class="burger" id="burger" aria-label="Menu">☰</button>
+<ul id="menu"><li><a class="link" href="index.html">Beranda</a></li><li><a class="link" href="produk.html">Katalog Kopi</a></li><li><a class="link" href="cara-pesan.html">Cara Pesan</a></li><li><a class="link" href="tentang.html">Tentang</a></li><li><a class="link cart-link active" href="pesan.html">Keranjang<span id="cart-count">0</span></a></li></ul>
+</div></header>
+<main>
+
+<div class="page-head"><div class="wrap"><span class="eyebrow">Pemesanan</span><h1>Keranjang Anda</h1></div></div>
+<section><div class="wrap checkout">
+<div class="panel"><div id="cart-list"></div><div class="total" id="total-row"><span>Total</span><span id="total"></span></div></div>
+<div class="panel" id="form-panel"><h3>Data pengiriman</h3>
+<form id="order-form" novalidate>
+<label for="nama">Nama lengkap</label><input id="nama" name="nama" autocomplete="name"><div class="err" id="err-nama">Nama wajib diisi.</div>
+<label for="hp">Nomor telepon / WhatsApp</label><input id="hp" name="hp" inputmode="tel" autocomplete="tel"><div class="err" id="err-hp">Isi nomor telepon yang valid.</div>
+<label for="alamat">Alamat lengkap</label><textarea id="alamat" name="alamat" rows="3"></textarea><div class="err" id="err-alamat">Alamat wajib diisi.</div>
+<label for="catatan">Catatan (opsional)</label><input id="catatan" name="catatan" placeholder="Contoh: gilingan halus untuk V60">
+<p style="margin-top:1rem;font-size:.88rem">Tidak ada pembayaran di website ini. Pembayaran disepakati saat konfirmasi.</p>
+<button class="btn" type="submit" id="btn-kirim" style="width:100%">Kirim pesanan</button>
+</form></div>
+</div></section>
+
+</main>
+<footer><div class="wrap row"><div>© 2026 Kopi Keseduh · A good cup. A quiet moment.</div><div>Situs ini dibuat untuk tugas mata kuliah; tidak ada pembayaran sungguhan.</div></div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="js/main.js"></script>
+</body>
+</html>
